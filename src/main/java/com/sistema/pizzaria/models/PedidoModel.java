@@ -44,8 +44,11 @@ public class PedidoModel extends RepresentationModel<PedidoModel> {
 	
 	private Double pedidoPrice = 0.0;
 	
+	private Double troco;
+	
 
 	
+
 
 	public PedidoModel(ClienteModel cliente) {
 		
@@ -144,6 +147,14 @@ public class PedidoModel extends RepresentationModel<PedidoModel> {
 	                return subtotal;
 	            })
 	            .sum();
+	}
+
+	public Double getTroco() {
+		return troco;
+	}
+
+	public void setTroco(Double troco) {
+		this.troco = troco;
 	}
 }
 

@@ -4,6 +4,6 @@ import java.util.UUID;
 
 import jakarta.validation.constraints.NotNull;
 
-public record PedidosProductsRecordDto(@NotNull UUID idPedido, UUID idPizza, UUID idBebida , @NotNull Integer quantPizzas , Integer quantBebidas ) {
+public record PedidosProductsRecordDto(@NotNull UUID idPedido, UUID idPizza, UUID idBebida ,  Integer quantPizzas , Integer quantBebidas ) {
 
 }

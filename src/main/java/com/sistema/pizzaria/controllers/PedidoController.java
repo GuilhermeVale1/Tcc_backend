@@ -14,17 +14,21 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 
 import com.sistema.pizzaria.dtos.EnderecoRecordDto;
 import com.sistema.pizzaria.dtos.PedidoResponseDto;
+import com.sistema.pizzaria.dtos.PedidoTrocoDto;
 import com.sistema.pizzaria.models.ClienteModel;
 import com.sistema.pizzaria.models.PedidoModel;
 import com.sistema.pizzaria.repositories.ClienteRepository;
 import com.sistema.pizzaria.repositories.EnderecoRepository;
 import com.sistema.pizzaria.repositories.PedidoRepository;
+
+import jakarta.validation.Valid;
 
 @RestController
 public class PedidoController {
@@ -44,7 +48,7 @@ public class PedidoController {
 	}
 
 	@PostMapping("/pedidos")
-	public ResponseEntity<Object> create() {
+	public ResponseEntity<Object> create( @RequestBody @Valid PedidoTrocoDto troco) {
 
 		var authentication = SecurityContextHolder.getContext().getAuthentication();
 
@@ -61,7 +65,7 @@ public class PedidoController {
 
 		var pedidoModel = new PedidoModel(clienteModel);
 		pedidoModel.setEnderecoModel(endereco);
-		
+		pedidoModel.setTroco(troco.troco());
 
 		var pedidoSalvo = pedidoRepository.save(pedidoModel);
 
