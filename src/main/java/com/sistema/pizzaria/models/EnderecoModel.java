@@ -1,17 +1,23 @@
 package com.sistema.pizzaria.models;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.hateoas.RepresentationModel;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 @Entity
@@ -25,7 +31,7 @@ public class EnderecoModel extends RepresentationModel<EnderecoModel> {
 	
 	@ManyToOne
 	@JoinColumn(name = "client_id")
-	@JsonIgnoreProperties("enderecos")
+	@JsonBackReference
 	private ClienteModel clienteModel;
 
 	
@@ -38,7 +44,9 @@ public class EnderecoModel extends RepresentationModel<EnderecoModel> {
 	
 	
 	
-
+	@OneToMany(mappedBy = "enderecoModel", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @JsonManagedReference
+    private List<PedidoModel> pedidos;
 
 	public Boolean getPrincipal() {
 		return principal;
@@ -126,6 +134,16 @@ public class EnderecoModel extends RepresentationModel<EnderecoModel> {
 
 	public String getComplemento() {
 		return complemento;
+	}
+
+
+	public ClienteModel getClienteModel() {
+		return clienteModel;
+	}
+
+
+	public void setClienteModel(ClienteModel clienteModel) {
+		this.clienteModel = clienteModel;
 	}
 	
 	

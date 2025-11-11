@@ -3,6 +3,8 @@ package com.sistema.pizzaria.models;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -16,11 +18,11 @@ public class ClienteModel extends PessoaModel  {
 	
 	@OneToMany(mappedBy = "clienteModel")
 	@JsonIgnore
+	@JsonIgnoreProperties("clienteModel")
 	private List<PedidoModel> pedidos;
 	
-	
-	@OneToMany(mappedBy = "clienteModel", cascade = CascadeType.ALL  , orphanRemoval = true )
-	@JsonIgnore
+	@OneToMany(mappedBy = "clienteModel")
+	@JsonManagedReference
 	private List<EnderecoModel> enderecos;
 	
 	

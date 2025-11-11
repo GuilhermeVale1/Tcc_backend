@@ -10,9 +10,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -101,6 +103,65 @@ public class EnderecoController {
 		return ResponseEntity.status(HttpStatus.OK).body(enderecoObj);
 		
 	}
+	@PutMapping("/endereco/{id}")
+	public ResponseEntity<Object> setPrincipal(@PathVariable UUID id) {
+	    var authentication = SecurityContextHolder.getContext().getAuthentication();
+
+	    if (authentication == null || !(authentication.getPrincipal() instanceof ClienteModel clienteModel)) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuário não autenticado.");
+	    }
+
+	    var enderecoOpt = enderecoRepository.findById(id);
+	    if (enderecoOpt.isEmpty()) {
+	        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Endereço não encontrado.");
+	    }
+
+	    var enderecoSelecionado = enderecoOpt.get();
+
+	    // Verifica se o endereço pertence ao cliente autenticado
+	    if (!enderecoSelecionado.getClienteModel().getId().equals(clienteModel.getId())) {
+	        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Você não pode alterar esse endereço.");
+	    }
+
+	    // Remove o principal anterior
+	    List<EnderecoModel> enderecosCliente = enderecoRepository.findByClienteModel(clienteModel);
+	    for (EnderecoModel e : enderecosCliente) {
+	        e.setPrincipal(false);
+	    }
+
+	    // Define o novo principal
+	    enderecoSelecionado.setPrincipal(true);
+	    enderecoRepository.saveAll(enderecosCliente);
+
+	    return ResponseEntity.ok("Endereço definido como principal.");
+	}
+
+	
+	@DeleteMapping("/endereco/{id}")
+	public ResponseEntity<Object> deleteEndereco(@PathVariable UUID id) {
+	    var authentication = SecurityContextHolder.getContext().getAuthentication();
+
+	    if (authentication == null || !(authentication.getPrincipal() instanceof ClienteModel clienteModel)) {
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuário não autenticado.");
+	    }
+
+	    var enderecoOpt = enderecoRepository.findById(id);
+	    if (enderecoOpt.isEmpty()) {
+	        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Endereço não encontrado.");
+	    }
+
+	    var endereco = enderecoOpt.get();
+
+	    // Verifica se o endereço pertence ao cliente autenticado
+	    if (!endereco.getClienteModel().getId().equals(clienteModel.getId())) {
+	        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Você não pode excluir esse endereço.");
+	    }
+
+	    enderecoRepository.delete(endereco);
+	    return ResponseEntity.ok("Endereço excluído com sucesso.");
+	}
+
+
 	
 	
 	

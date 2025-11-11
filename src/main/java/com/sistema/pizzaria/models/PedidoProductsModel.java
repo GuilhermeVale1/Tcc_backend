@@ -2,6 +2,7 @@ package com.sistema.pizzaria.models;
 
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.Entity;
@@ -21,7 +22,7 @@ public class PedidoProductsModel {
 	
 	@ManyToOne
 	@JoinColumn(name = "pedido_id" )
-	@JsonIgnoreProperties("produtosPedidoModel")
+	@JsonBackReference
 	private PedidoModel pedidoModel;
 	
 	@ManyToOne

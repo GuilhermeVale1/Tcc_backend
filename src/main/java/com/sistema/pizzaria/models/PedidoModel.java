@@ -6,7 +6,9 @@ import java.util.UUID;
 
 import org.springframework.hateoas.RepresentationModel;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -17,7 +19,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-
+@JsonIgnoreProperties({"clienteModel", "enderecoModel"})
 @Entity
 @Table(name = "tb_pedidos")
 public class PedidoModel extends RepresentationModel<PedidoModel> {
@@ -36,10 +38,13 @@ public class PedidoModel extends RepresentationModel<PedidoModel> {
 	
 	@ManyToOne
 	@JoinColumn(name = "endereco_id")
+	@JsonBackReference
 	private EnderecoModel enderecoModel;
 	
 
-	@OneToMany(mappedBy = "pedidoModel", cascade = CascadeType.ALL , orphanRemoval = true)
+	
+	@OneToMany(mappedBy = "pedidoModel", cascade = CascadeType.ALL, orphanRemoval = true)
+	@JsonManagedReference
 	private List<PedidoProductsModel> produtosPedidoModel;
 	
 	private Double pedidoPrice = 0.0;
