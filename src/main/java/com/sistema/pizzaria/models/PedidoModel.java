@@ -19,7 +19,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
-@JsonIgnoreProperties({"clienteModel", "enderecoModel"})
+@JsonIgnoreProperties({"enderecoModel.pedidos"})
 @Entity
 @Table(name = "tb_pedidos")
 public class PedidoModel extends RepresentationModel<PedidoModel> {
@@ -30,7 +30,7 @@ public class PedidoModel extends RepresentationModel<PedidoModel> {
 	
 	@ManyToOne
 	@JoinColumn(name = "client_id")
-	@JsonIgnoreProperties("enderecos")
+	@JsonIgnoreProperties({"enderecos", "pedidos"})
 	private ClienteModel clienteModel;
 	
 	

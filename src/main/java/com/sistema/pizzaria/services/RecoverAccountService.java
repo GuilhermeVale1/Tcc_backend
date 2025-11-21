@@ -65,7 +65,7 @@ public class RecoverAccountService{
 		
 		String subject = "Recuperação de senha - pizzaria ";
 		String resetLink =  token;
-		String message = "Olá!\n\nCopie o código kabaixo para redefinir sua senha:\n" + resetLink + "\n\nSe você não solicitou isso, ignore este e-mail.";
+		String message = "Olá!\n\nCopie o código abaixo para redefinir sua senha:\n" + resetLink + "\n\nSe você não solicitou isso, ignore este e-mail.";
 		
 		SimpleMailMessage email = new SimpleMailMessage();
 		

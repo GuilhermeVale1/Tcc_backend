@@ -45,7 +45,7 @@ public class EnderecoModel extends RepresentationModel<EnderecoModel> {
 	
 	
 	@OneToMany(mappedBy = "enderecoModel", cascade = CascadeType.REMOVE, orphanRemoval = true)
-    @JsonManagedReference
+    @JsonIgnore
     private List<PedidoModel> pedidos;
 
 	public Boolean getPrincipal() {

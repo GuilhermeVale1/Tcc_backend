@@ -78,13 +78,13 @@ public class PizzaController {
 	@GetMapping("/pizzas")
 	public ResponseEntity<List<PizzaModel>> getAllPizzas(HttpServletRequest request) {
 
-	    List<PizzaModel> pizzaListModel = pizzaRepository.findAll();
+		List<PizzaModel> pizzaListModel = pizzaRepository.findAll();
 
 	    if (pizzaListModel.isEmpty()) {
 	        return ResponseEntity.status(HttpStatus.OK).body(pizzaListModel);
 	    }
 
-	    // 1️⃣ Pega o usuário autenticado
+	    // 1️⃣ Usuário autenticado
 	    final ClienteModel cliente;
 	    var authentication = SecurityContextHolder.getContext().getAuthentication();
 	    if (authentication != null && authentication.getPrincipal() instanceof ClienteModel cm) {
@@ -93,9 +93,8 @@ public class PizzaController {
 	        cliente = null;
 	    }
 
-	    // 2️⃣ Cria mapas finais para contagem de pizzas e ingredientes
-	    final Map<UUID, Long> contagemPedidos;
-	    final Set<String> ingredientesDoUsuario;
+	    // 2️⃣ Mapeamento de ingredientes preferidos
+	    final Map<String, Long> ingredientesFavoritos = new HashMap<>();
 
 	    if (cliente != null) {
 	        List<PedidoProductsModel> produtosDoCliente = pedidoProductsRepository.findAll().stream()
@@ -103,37 +102,30 @@ public class PizzaController {
 	                .filter(pp -> pp.getPedidoModel().getClienteModel().equals(cliente))
 	                .toList();
 
-	        // Preenche contagem de pizzas
-	        contagemPedidos = produtosDoCliente.stream()
-	                .collect(Collectors.groupingBy(pp -> pp.getPizzaModel().getId(), Collectors.counting()));
-
-	        // Preenche ingredientes que o cliente já pediu
-	        ingredientesDoUsuario = produtosDoCliente.stream()
-	                .map(pp -> pp.getPizzaModel().getIngredientes())
-	                .collect(Collectors.toSet());
-	    } else {
-	        contagemPedidos = new HashMap<>();
-	        ingredientesDoUsuario = new HashSet<>();
+	        // Para cada pizza que o usuário pediu
+	        for (PedidoProductsModel pp : produtosDoCliente) {
+	            String ingredientesStr = pp.getPizzaModel().getIngredientes(); // exemplo: "catupiry, cebola"
+	            
+	            if (ingredientesStr != null) {
+	                String[] ingredientes = ingredientesStr.split(","); // divide
+	                for (String ingr : ingredientes) {
+	                    String limpo = ingr.trim().toLowerCase();
+	                    ingredientesFavoritos.put(limpo, ingredientesFavoritos.getOrDefault(limpo, 0L) + 1);
+	                }
+	            }
+	        }
 	    }
 
-	    // 3️⃣ Ordena as pizzas:
-	    //    - primeiro: mais pedidas pelo cliente
-	    //    - depois: pizzas com ingredientes iguais às já pedidas
-	    //    - depois: o resto
+	    // 3️⃣ Score de recomendação baseado em ingredientes
 	    pizzaListModel.sort((p1, p2) -> {
-	        long count1 = contagemPedidos.getOrDefault(p1.getId(), 0L);
-	        long count2 = contagemPedidos.getOrDefault(p2.getId(), 0L);
 
-	        boolean ingr1 = ingredientesDoUsuario.contains(p1.getIngredientes());
-	        boolean ingr2 = ingredientesDoUsuario.contains(p2.getIngredientes());
+	        long score1 = calcularScore(p1, ingredientesFavoritos);
+	        long score2 = calcularScore(p2, ingredientesFavoritos);
 
-	        if (count1 != count2) return Long.compare(count2, count1); // mais pedidas primeiro
-	        if (ingr1 && !ingr2) return -1; // ingredientes iguais primeiro
-	        if (!ingr1 && ingr2) return 1;
-	        return 0; // iguais
+	        return Long.compare(score2, score1); // maior score primeiro
 	    });
 
-	    // 4️⃣ Monta URLs e links HATEOAS exatamente como no seu padrão
+	    // 4️⃣ Monta URLs e links
 	    for (PizzaModel pizza : pizzaListModel) {
 	        UUID uuid = pizza.getId();
 	        pizza.add(linkTo(methodOn(PizzaController.class).getOnePizza1(uuid, request)).withSelfRel());
@@ -146,6 +138,7 @@ public class PizzaController {
 	    }
 
 	    return ResponseEntity.status(HttpStatus.OK).body(pizzaListModel);
+
 	}
 
 	@GetMapping("/pizzas/{id}")
@@ -208,6 +201,21 @@ public class PizzaController {
 
 	public ResponseEntity<Object> notFound() {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product not found");
+	}
+	private long calcularScore(PizzaModel pizza, Map<String, Long> ingredientesFavoritos) {
+
+	    if (pizza.getIngredientes() == null) return 0;
+
+	    String[] ingredientes = pizza.getIngredientes().split(",");
+
+	    long score = 0;
+
+	    for (String ingr : ingredientes) {
+	        String limpo = ingr.trim().toLowerCase();
+	        score += ingredientesFavoritos.getOrDefault(limpo, 0L);
+	    }
+
+	    return score;
 	}
 
 }

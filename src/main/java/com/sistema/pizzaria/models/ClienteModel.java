@@ -18,11 +18,10 @@ public class ClienteModel extends PessoaModel  {
 	
 	@OneToMany(mappedBy = "clienteModel")
 	@JsonIgnore
-	@JsonIgnoreProperties("clienteModel")
 	private List<PedidoModel> pedidos;
 	
 	@OneToMany(mappedBy = "clienteModel")
-	@JsonManagedReference
+	@JsonIgnore
 	private List<EnderecoModel> enderecos;
 	
 	
