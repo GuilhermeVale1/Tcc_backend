@@ -84,7 +84,7 @@ public class PizzaController {
 	        return ResponseEntity.status(HttpStatus.OK).body(pizzaListModel);
 	    }
 
-	    // 1️⃣ Usuário autenticado
+	   
 	    final ClienteModel cliente;
 	    var authentication = SecurityContextHolder.getContext().getAuthentication();
 	    if (authentication != null && authentication.getPrincipal() instanceof ClienteModel cm) {
@@ -93,7 +93,7 @@ public class PizzaController {
 	        cliente = null;
 	    }
 
-	    // 2️⃣ Mapeamento de ingredientes preferidos
+	    
 	    final Map<String, Long> ingredientesFavoritos = new HashMap<>();
 
 	    if (cliente != null) {
@@ -102,30 +102,39 @@ public class PizzaController {
 	                .filter(pp -> pp.getPedidoModel().getClienteModel().equals(cliente))
 	                .toList();
 
-	        // Para cada pizza que o usuário pediu
 	        for (PedidoProductsModel pp : produtosDoCliente) {
-	            String ingredientesStr = pp.getPizzaModel().getIngredientes(); // exemplo: "catupiry, cebola"
-	            
-	            if (ingredientesStr != null) {
-	                String[] ingredientes = ingredientesStr.split(","); // divide
-	                for (String ingr : ingredientes) {
-	                    String limpo = ingr.trim().toLowerCase();
-	                    ingredientesFavoritos.put(limpo, ingredientesFavoritos.getOrDefault(limpo, 0L) + 1);
+
+	            PizzaModel pizza = pp.getPizzaModel();
+	            Integer quantidade = pp.getQuantPizzas(); // pegando a quantidade correta
+
+	            if (pizza != null && quantidade != null && quantidade > 0) {
+
+	                String ingredientesStr = pizza.getIngredientes();
+
+	                if (ingredientesStr != null) {
+	                    String[] ingredientes = ingredientesStr.split(",");
+
+	                    for (String ingr : ingredientes) {
+	                        String limpo = ingr.trim().toLowerCase();
+
+	                        ingredientesFavoritos.put(
+	                            limpo,
+	                            ingredientesFavoritos.getOrDefault(limpo, 0L) + quantidade
+	                        );
+	                    }
 	                }
 	            }
 	        }
 	    }
 
-	    // 3️⃣ Score de recomendação baseado em ingredientes
+	    
 	    pizzaListModel.sort((p1, p2) -> {
-
 	        long score1 = calcularScore(p1, ingredientesFavoritos);
 	        long score2 = calcularScore(p2, ingredientesFavoritos);
-
-	        return Long.compare(score2, score1); // maior score primeiro
+	        return Long.compare(score2, score1);
 	    });
 
-	    // 4️⃣ Monta URLs e links
+	    
 	    for (PizzaModel pizza : pizzaListModel) {
 	        UUID uuid = pizza.getId();
 	        pizza.add(linkTo(methodOn(PizzaController.class).getOnePizza1(uuid, request)).withSelfRel());
